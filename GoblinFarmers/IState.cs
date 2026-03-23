@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace TestSlaveMod
+namespace GoblinFarmers
 {
     public interface IState
     {

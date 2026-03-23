@@ -3,14 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using TestSlaveMod.Utils;
+using GoblinFarmers.Utils;
 
-namespace TestSlaveMod.FarmerStates
+namespace GoblinFarmers.FarmerStates
 {
     public class SearchForSeedState : IState
     {
         FarmerStateMachine fsm;
         string currentSeed;
+        Plant plantData;
 
         public SearchForSeedState(FarmerStateMachine fsm) {
             this.fsm = fsm;
@@ -18,19 +19,18 @@ namespace TestSlaveMod.FarmerStates
 
         public void OnEnter()
         {
+            plantData = fsm.ValidPlants[fsm.CurrentPlant];
             Jotunn.Logger.LogInfo($"I {fsm.TamedName} have entered the SEED search state");
-            var chest = ContainerUtils.FindClosestContainer(fsm.Humanoid, 15f);
+            var chest = ContainerUtils.FindContainerWithItem(fsm.Humanoid,plantData.SeedName, 15f);
             fsm.CurrentSeedChest = chest;
 
-            if (chest != null && !string.IsNullOrEmpty(fsm.CurrentPlant) && fsm.ValidPlants.TryGetValue(fsm.CurrentPlant, out Plant plant))
-            {
-                if (ContainerUtils.InventoryHasRequiredSeeds(chest.GetInventory(), plant.SeedName))
-                {
-                    currentSeed = plant.SeedName;
-                }
+            if (chest != null) { 
+                currentSeed = plantData.SeedName;
             }
 
             fsm.CurrentSeed = currentSeed;
+
+           
         }
 
         public void OnExit()

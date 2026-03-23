@@ -1,4 +1,5 @@
 ﻿using BepInEx;
+using GoblinFarmers;
 using HarmonyLib;
 using Jotunn;
 using Jotunn.Configs;

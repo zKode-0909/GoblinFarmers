@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using static UnityEngine.GraphicsBuffer;
 
-namespace TestSlaveMod.FarmerStates
+namespace GoblinFarmers.FarmerStates
 {
     public class FollowState : IState
     {

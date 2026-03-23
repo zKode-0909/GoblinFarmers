@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using TestSlaveMod.Utils;
+using GoblinFarmers.Utils;
 using UnityEngine;
 
-namespace TestSlaveMod.FarmerStates
+namespace GoblinFarmers.FarmerStates
 {
     public class WalkToCropState : IState
     {
@@ -25,7 +25,7 @@ namespace TestSlaveMod.FarmerStates
             Jotunn.Logger.LogInfo($"I {fsm.TamedName} have entered the WALK TO CROP state");
             if (fsm.CurrentPickable != null)
             {
-                DrawMarkerAtTarget(fsm.CurrentPickable.transform.position);
+                DebugUtils.DrawMarkerAtTarget(fsm.CurrentPickable.transform.position);
             }
         }
 
@@ -50,7 +50,7 @@ namespace TestSlaveMod.FarmerStates
                 return;
             }
 
-            if (IsCloseToCrop(CropReachRange)) {
+            if (MovementUtils.IsCloseToTarget(fsm.transform.position,fsm.CurrentPickable.transform.position,CropReachRange)) {
                 if (!loggedReachedCrop) {
                     loggedReachedCrop = true;
                     Jotunn.Logger.LogInfo($"I {fsm.TamedName} have reached the crop {fsm.CurrentPickable.name}!");
@@ -73,53 +73,15 @@ namespace TestSlaveMod.FarmerStates
                 
             }
 
-            MoveTowardCrop();
+            MovementUtils.MoveTowardTarget(fsm.transform.position,fsm.CurrentPickable.transform.position,fsm);
         }
 
 
-        private void MoveTowardCrop()
-        {
-            if (fsm.CurrentPickable == null)
-                return;
+     
 
-            Vector3 currentPos = fsm.transform.position;
-            Vector3 targetPos = fsm.CurrentPickable.transform.position;
+   
 
-            Vector3 direction = targetPos - currentPos;
-            direction.y = 0f;
-
-            if (direction.sqrMagnitude <= 0.01f)
-            {
-                fsm.Humanoid.SetMoveDir(Vector3.zero);
-                return;
-            }
-
-            fsm.MonsterAI.MoveTowards(direction.normalized, false);
-        }
-
-        private bool IsCloseToCrop(float range)
-        {
-            if (fsm.CurrentPickable == null)
-                return false;
-
-            Vector3 currentPos = fsm.transform.position;
-            Vector3 cropPos = fsm.CurrentPickable.transform.position;
-
-            currentPos.y = 0f;
-            cropPos.y = 0f;
-
-            return (cropPos - currentPos).sqrMagnitude <= range * range;
-        }
-
-        private void DrawMarkerAtTarget(Vector3 position, float size = 0.35f, float lifetime = 2f)
-        {
-            GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            marker.transform.position = position;
-            marker.transform.localScale = Vector3.one * size;
-
-            UnityEngine.Object.Destroy(marker.GetComponent<Collider>());
-            UnityEngine.Object.Destroy(marker, lifetime);
-        }
+        
 
         
     }

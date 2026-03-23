@@ -4,10 +4,10 @@ using System.Linq;
 using System.Runtime.Remoting.Contexts;
 using System.Text;
 using System.Threading.Tasks;
-using TestSlaveMod.FarmerStates;
+using GoblinFarmers.FarmerStates;
 using UnityEngine;
 
-namespace TestSlaveMod
+namespace GoblinFarmers
 {
     public class FarmerStateMachine : MonoBehaviour
     {
@@ -27,12 +27,15 @@ namespace TestSlaveMod
         public IState CurrentState => currentState;
         public string CurrentPlant { get; set; }
         public string CurrentSeed { get; set; }
-        
+        public Vector3 CurrentPlantPosition { get; set; }
+        public ItemDrop CurrentCarriedCrop { get; set; }
 
         public LayerMask PickableLayerMask { get; private set; }
         
 
         private bool initialized;
+
+        public PieceTable PieceTable { get; private set; }
 
         private void Awake()
         {
@@ -41,18 +44,32 @@ namespace TestSlaveMod
             Tameable = GetComponent<Tameable>();
             ZNetView = GetComponent<ZNetView>();
 
+
+            PieceTable = Resources.FindObjectsOfTypeAll<PieceTable>()?.SingleOrDefault(pt => pt.gameObject.name == "_CultivatorPieceTable");
+            Jotunn.Logger.LogInfo($"About to read cultivator piece table");
+            foreach (var piece in PieceTable.m_pieces) {
+                Jotunn.Logger.LogInfo($"{piece.name}");
+            }
             if (ZNetView != null && ZNetView.GetZDO() != null)
             {
                 TamedName = ZNetView.GetZDO().GetString(ZDOVars.s_tamedName);
-                Jotunn.Logger.LogInfo($"I, {TamedName} have awoken");
+                Jotunn.Logger.LogInfo($"I, {TamedName} have awoken with this inventory...");
+                var tamedInventory = Humanoid.GetInventory();
+
+                foreach (var item in tamedInventory.GetAllItems()) {
+                    Jotunn.Logger.LogInfo($"Item: {item.m_shared.m_name} QTY: {item.m_stack}");
+                }
+
             }
 
             PickableLayerMask = LayerMask.GetMask("piece_nonsolid");
 
-            var carrotPlant = new Plant("Pickable_Carrot", "$item_carrotseeds", "Carrot_0","CarrotSeeds");
+            var carrotPlant = new Plant("Pickable_Carrot", "$item_carrotseeds", "Carrot","CarrotSeeds","sapling_carrot");
+            var seedCarrotPlant = new Plant("Pickable_SeedCarrot", "$item_carrot", "CarrotSeeds", "Carrot", "sapling_seedcarrot");
 
             ValidPlants = new Dictionary<string, Plant>() {
-                {"Pickable_Carrot", carrotPlant }
+                {"Pickable_Carrot", carrotPlant },
+                { "Pickable_SeedCarrot",seedCarrotPlant}
             };
         }
 

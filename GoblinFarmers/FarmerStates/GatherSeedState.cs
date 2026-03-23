@@ -3,15 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using TestSlaveMod.Utils;
+using GoblinFarmers.Utils;
 using UnityEngine;
 
-namespace TestSlaveMod.FarmerStates
+namespace GoblinFarmers.FarmerStates
 {
     public class GatherSeedState : IState
     {
         private FarmerStateMachine fsm;
         private const float ChestReachRange = 2f;
+    
 
         public GatherSeedState(FarmerStateMachine fsm)
         {
@@ -45,7 +46,7 @@ namespace TestSlaveMod.FarmerStates
 
             
 
-            if (IsCloseToChest(ChestReachRange))
+            if (MovementUtils.IsCloseToTarget(fsm.transform.position,fsm.CurrentSeedChest.transform.position,ChestReachRange))
             {
                 Inventory chestInventory = fsm.CurrentSeedChest.GetInventory();
 
@@ -69,7 +70,7 @@ namespace TestSlaveMod.FarmerStates
 
                 Jotunn.Logger.LogInfo($"I {fsm.TamedName} reached the chest and confirmed the seed {fsm.CurrentSeed} is still inside");
 
-                var seed = ContainerUtils.FindPlantSeedsInInventory(chestInventory, fsm.CurrentSeed);
+                var seed = ContainerUtils.FindItemInInventory(chestInventory, fsm.CurrentSeed);
 
                 if (seed != null)
                 {
@@ -96,10 +97,18 @@ namespace TestSlaveMod.FarmerStates
                             chestInventory.RemoveOneItem(seed);
                             Jotunn.Logger.LogInfo($"I {fsm.TamedName} have removed {seed.m_shared.m_name} from the chest");
 
-                            fsm.Humanoid.GetInventory().AddItem(seedPrefab, 1);
-                            Jotunn.Logger.LogInfo($"I {fsm.TamedName} was able to add {seed.m_shared.m_name} to my inventory!");
-                            fsm.ChangeState(new WalkToCropState(fsm));
-                            return;
+                            if (fsm.Humanoid.GetInventory().AddItem(seedPrefab, 1))
+                            {
+                                Jotunn.Logger.LogInfo($"I {fsm.TamedName} was able to add {seed.m_shared.m_name} to my inventory!");
+                                fsm.ChangeState(new WalkToCropState(fsm));
+                                return;
+                            }
+                            else {
+                                Jotunn.Logger.LogInfo($"I {fsm.TamedName} failed to add {seed.m_shared.m_name} to my inventory!");
+                                fsm.ChangeState(new IdleState(fsm));
+                                return;
+                            }
+                            
                         }
                         else
                         {
@@ -123,41 +132,11 @@ namespace TestSlaveMod.FarmerStates
                 }
             }
 
-            MoveTowardChest();
+            MovementUtils.MoveTowardTarget(fsm.transform.position,fsm.CurrentSeedChest.transform.position,fsm);
         }
 
-        private void MoveTowardChest()
-        {
-            if (fsm.CurrentSeedChest == null)
-                return;
+        
 
-            Vector3 currentPos = fsm.transform.position;
-            Vector3 targetPos = fsm.CurrentSeedChest.transform.position;
-
-            Vector3 direction = targetPos - currentPos;
-            direction.y = 0f;
-
-            if (direction.sqrMagnitude <= 0.01f)
-            {
-                fsm.Humanoid.SetMoveDir(Vector3.zero);
-                return;
-            }
-
-            fsm.MonsterAI.MoveTowards(direction.normalized, false);
-        }
-
-        private bool IsCloseToChest(float range)
-        {
-            if (fsm.CurrentSeedChest == null)
-                return false;
-
-            Vector3 currentPos = fsm.transform.position;
-            Vector3 chestPos = fsm.CurrentSeedChest.transform.position;
-
-            currentPos.y = 0f;
-            chestPos.y = 0f;
-
-            return (chestPos - currentPos).sqrMagnitude <= range * range;
-        }
+        
     }
 }

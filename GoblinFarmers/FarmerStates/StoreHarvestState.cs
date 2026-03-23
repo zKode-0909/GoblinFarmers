@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace TestSlaveMod.FarmerStates
+namespace GoblinFarmers.FarmerStates
 {
     public class StoreSeedState
     {

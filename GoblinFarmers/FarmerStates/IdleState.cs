@@ -1,11 +1,12 @@
-﻿using System;
+﻿using GoblinFarmers.Utils;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace TestSlaveMod.FarmerStates
+namespace GoblinFarmers.FarmerStates
 {
     public class IdleState : IState
     {
@@ -60,7 +61,7 @@ namespace TestSlaveMod.FarmerStates
                 repathTimer = 0f;
             }
 
-            MoveTowardTarget();
+            MovementUtils.MoveTowardTarget(fsm.transform.position,currentTarget,fsm);
         }
 
         public void OnExit()
@@ -76,46 +77,9 @@ namespace TestSlaveMod.FarmerStates
             currentTarget = patrolCenter + new Vector3(circle.x, 0f, circle.y);
         }
 
-        private void MoveTowardTarget()
-        {
-            Vector3 currentPos = fsm.transform.position;
-            Vector3 direction = currentTarget - currentPos;
-            direction.y = 0f;
+  
 
-            if (direction.sqrMagnitude <= 0.01f)
-            {
-                fsm.Humanoid.SetMoveDir(Vector3.zero);
-                return;
-            }
-
-            fsm.MonsterAI.MoveTowards(direction, false);
-        }
-
-        /*
-        private void MoveTowardIdleTarget(float dt)
-        {
-            Vector3 currentPos = fsm.transform.position;
-            Vector3 direction = currentTarget - currentPos;
-            direction.y = 0f;
-
-            if (direction.sqrMagnitude < 0.001f)
-                return;
-
-            direction.Normalize();
-
-            Vector3 nextPos = currentPos + direction * moveSpeed * dt;
-
-            Vector3 offset = nextPos - patrolCenter;
-            offset.y = 0f;
-
-            if (offset.magnitude > patrolRadius)
-            {
-                PickNewIdleTarget();
-                return;
-            }
-
-            
-        }*/
+       
 
 
     }
