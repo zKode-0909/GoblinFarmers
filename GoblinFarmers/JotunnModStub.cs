@@ -420,7 +420,6 @@ namespace JotunnModStub
                 if (!(attacker is Player))
                     return;
 
-                // 👇 target (the thing that got hit)
                 var tameable = __instance.GetComponent<Tameable>();
                 if (tameable == null || !__instance.name.Contains("Goblin"))
                     return;
@@ -428,7 +427,7 @@ namespace JotunnModStub
                     Jotunn.Logger.LogInfo("Hit a tameable");
                     var player = attacker as Player;
                     var playerWeapon = player.GetCurrentWeapon()?.m_shared?.m_name;
-                    // (you'll refine this later)
+           
                     if (playerWeapon!= null && playerWeapon == "$item_torch") // example
                     {
                         var tameMethod = AccessTools.Method(typeof(Tameable), "Tame");
@@ -438,7 +437,7 @@ namespace JotunnModStub
                     
                 }
 
-                // 👇 check weapon here (important)
+         
                 
             }
         }

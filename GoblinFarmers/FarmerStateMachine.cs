@@ -31,11 +31,22 @@ namespace GoblinFarmers
         public ItemDrop CurrentCarriedCrop { get; set; }
 
         public LayerMask PickableLayerMask { get; private set; }
+
+        public Ship CurrentShip { get; set; }
         
 
         private bool initialized;
 
         public PieceTable PieceTable { get; private set; }
+
+        public void Reset() { 
+            CurrentPickable = null;
+            CurrentSeedChest = null;
+            CurrentPlant = null;
+            CurrentSeed = null;
+           
+            CurrentCarriedCrop = null;
+        }
 
         private void Awake()
         {
@@ -66,10 +77,16 @@ namespace GoblinFarmers
 
             var carrotPlant = new Plant("Pickable_Carrot", "$item_carrotseeds", "Carrot","CarrotSeeds","sapling_carrot");
             var seedCarrotPlant = new Plant("Pickable_SeedCarrot", "$item_carrot", "CarrotSeeds", "Carrot", "sapling_seedcarrot");
+            var onionPlant = new Plant("Pickable_Onion", "$item_onionseeds", "Onion", "OnionSeeds", "sapling_onion");
+            var seedOnionPlant = new Plant("Pickable_SeedOnion","$item_onion","OnionSeeds","Onion","sapling_seedonion");
+            var turnipPlant = new Plant("Pickable_Turnip","$item_turnipseeds","Turnip","TurnipSeeds","sapling_turnip");
+            var seedTurnipPlant = new Plant("Pickable_SeedTurnip","$item_turnip","TurnipSeeds","Turnip","sapling_seedturnip");
 
             ValidPlants = new Dictionary<string, Plant>() {
                 {"Pickable_Carrot", carrotPlant },
-                { "Pickable_SeedCarrot",seedCarrotPlant}
+                { "Pickable_SeedCarrot",seedCarrotPlant},
+                { "Pickable_Onion",onionPlant},
+                { "Pickable_SeedOnion",seedOnionPlant}
             };
         }
 

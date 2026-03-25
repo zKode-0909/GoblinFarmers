@@ -12,6 +12,7 @@ namespace GoblinFarmers
     public static class ProtectedDelegates
     {
         private static MethodInfo followMethod;
+        private static MethodInfo findConsumableMethod;
 
         public static void BuildDelegates()
         {
@@ -19,6 +20,11 @@ namespace GoblinFarmers
             if (followMethod == null)
             {
                 Jotunn.Logger.LogError("Could not find MonsterAI.Follow");
+            }
+
+            findConsumableMethod = AccessTools.Method(typeof(MonsterAI), "FindClosestConsumableItem");
+            if (findConsumableMethod == null) {
+                Jotunn.Logger.LogError("Could not find 'FindClosestConsumeableItem'");
             }
         }
 
@@ -28,6 +34,28 @@ namespace GoblinFarmers
                 return;
 
             followMethod.Invoke(ai, new object[] { go, dt });
+        }
+
+        public static ItemDrop FindConsumable(MonsterAI ai, float maxRange) {
+
+            Jotunn.Logger.LogInfo("In find consumable method");
+
+            if (findConsumableMethod == null) {
+                Jotunn.Logger.LogInfo("Find consuable method is null");
+                return null;
+            } 
+
+            var result = findConsumableMethod.Invoke(ai, new object[] { maxRange });
+
+            if (result != null)
+            {
+                Jotunn.Logger.LogInfo($"Returned type: {result.GetType()}");
+            }
+            else {
+                Jotunn.Logger.LogInfo("RESULT IS NULL");
+            }
+
+            return result as ItemDrop;
         }
     }
 }

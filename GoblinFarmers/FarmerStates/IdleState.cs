@@ -21,6 +21,8 @@ namespace GoblinFarmers.FarmerStates
         private float cropCheckTimer;
         private float cropCheckInterval = 15f;
         private float moveSpeed = 2f;
+        private float inventoryCheckTimer;
+        private float inventoryCheckInterval = 5f;
 
         public IdleState(FarmerStateMachine fsm)
         {
@@ -29,10 +31,15 @@ namespace GoblinFarmers.FarmerStates
 
         public void OnEnter()
         {
+            fsm.Reset();
             Jotunn.Logger.LogInfo($"I {fsm.TamedName} have entered the idle state");
+            repathInterval = UnityEngine.Random.Range(5, 20);
+            cropCheckInterval = UnityEngine.Random.Range(5, 20);
+            inventoryCheckInterval = UnityEngine.Random.Range(1, 5);
             patrolCenter = fsm.transform.position;
             cropCheckTimer = 0f;
             repathTimer = 0f;
+            inventoryCheckTimer = 0f;
             PickNewIdleTarget();
         }
 
@@ -42,11 +49,24 @@ namespace GoblinFarmers.FarmerStates
                 fsm.ChangeState(new FollowState(fsm));
                 return; 
             }
+            /*
+            if (fsm.Tameable.IsHungry()) {
+                Jotunn.Logger.LogInfo($"I {fsm.TamedName} am hungry!");
+                fsm.ChangeState(new LookForFoodState(fsm));
+                return;
+            }*/
 
            cropCheckTimer += dt;
             repathTimer += dt;
+            inventoryCheckTimer += dt;
+
+            if (inventoryCheckTimer >= inventoryCheckInterval) {
+                CheckForStorableItems();
+            }
 
             
+
+
             if (cropCheckTimer >= cropCheckInterval)
             {
                 fsm.ChangeState(new SearchForCropState(fsm));
@@ -72,9 +92,24 @@ namespace GoblinFarmers.FarmerStates
         private void PickNewIdleTarget()
         {
             Jotunn.Logger.LogInfo($"I {fsm.TamedName} am Picking new target to walk to");
-           
+            repathInterval = UnityEngine.Random.Range(5, 20);
             Vector2 circle = UnityEngine.Random.insideUnitCircle * patrolRadius;
             currentTarget = patrolCenter + new Vector3(circle.x, 0f, circle.y);
+        }
+
+        private void CheckForStorableItems() {
+            inventoryCheckInterval = UnityEngine.Random.Range(1, 5);
+            inventoryCheckTimer = 0;
+            foreach (var item in fsm.Humanoid.GetInventory().GetAllItems()) {
+                foreach (var plant in fsm.ValidPlants) {
+                    if (item.m_dropPrefab.name == plant.Value.DroppedName) {
+                        fsm.CurrentPlant = plant.Key;
+                        fsm.ChangeState(new BringHarvestToChestState(fsm));
+                        return;
+                    }
+                }
+                
+            }
         }
 
   
